@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>坨坨一叼到底</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font-family:"Microsoft YaHei",sans-serif;
+  color:#7b4775;
+  background:linear-gradient(#bfe4ff,#ffd8ec);
+}
+#game{
+  position:relative;
+  width:100%;max-width:520px;height:100dvh;margin:auto;overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.85) 0 22px,transparent 23px),
+    radial-gradient(circle at 88% 12%,rgba(255,255,255,.75) 0 30px,transparent 31px),
+    radial-gradient(circle at 78% 48%,rgba(255,255,255,.55) 0 18px,transparent 19px),
+    linear-gradient(#b9ddff 0%,#f8d4ec 58%,#ffd1e4 100%);
+}
+#game:before{
+  content:"";position:absolute;left:-45px;bottom:80px;width:190px;height:70px;
+  border-radius:999px;background:rgba(255,255,255,.7);
+  box-shadow:100px -28px 0 rgba(255,255,255,.65),210px 8px 0 rgba(255,255,255,.55);
+}
+.topbar{
+  position:relative;z-index:8;display:flex;justify-content:space-between;align-items:center;
+  padding:16px 18px 0;font-weight:900;
+}
+.pill{
+  background:rgba(255,255,255,.82);border:3px solid #fff;border-radius:999px;
+  padding:9px 14px;font-size:15px;color:#9a578e;box-shadow:0 5px 0 rgba(205,126,174,.25);
+}
+#stage{position:absolute;inset:64px 0 116px;z-index:2}
+#row{
+  position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+  width:94%;height:180px;display:flex;align-items:flex-end;justify-content:center;
+  gap:2px;z-index:3;overflow:visible;
+}
+.tuotuo{
+  width:58px;height:auto;flex:0 0 auto;display:block;
+  filter:drop-shadow(0 7px 5px rgba(111,67,105,.2));
+  transform-origin:50% 95%;
+  animation:stand .4s cubic-bezier(.2,1.5,.4,1) both;
+}
+.tuotuo.fly{
+  animation:flyUp .9s cubic-bezier(.15,.7,.25,1) forwards;
+  z-index:9;
+}
+@keyframes stand{from{transform:translateY(35px) scale(.7);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes flyUp{
+  0%{transform:translateY(0) rotate(0) scale(1);opacity:1}
+  35%{transform:translateY(-125px) rotate(-14deg) scale(1.08);opacity:1}
+  100%{transform:translateY(-300px) rotate(24deg) scale(.72);opacity:0}
+}
+#candyTarget{
+  position:absolute;left:50%;bottom:108px;width:52px;height:52px;
+  transform:translateX(-50%);border-radius:50%;z-index:6;
+  background:
+    radial-gradient(circle at 36% 30%,#fff 0 6px,transparent 7px),
+    repeating-conic-gradient(#ff779f 0 18deg,#fff2a8 18deg 36deg);
+  border:5px solid #fff;box-shadow:0 6px 0 #d985b2,0 0 0 3px #ef6e9c;
+}
+#candyTarget:after{
+  content:"";position:absolute;inset:12px;border-radius:50%;
+  background:#fff8df;border:3px solid #ef6e9c;
+}
+#candyTarget:before{
+  content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;
+  transform:translate(-50%,-50%);border-radius:50%;background:#ef5d8e;z-index:2;
+}
+#stick{
+  position:absolute;left:50%;bottom:108px;width:8px;height:230px;
+  transform-origin:bottom center;z-index:5;pointer-events:none;
+}
+#stick:before{
+  content:"";position:absolute;left:50%;bottom:0;width:7px;height:100%;
+  transform:translateX(-50%);border-radius:999px;
+  background:repeating-linear-gradient(to top,#fff 0 13px,#f8b9d4 13px 24px);
+  box-shadow:0 0 0 2px rgba(255,255,255,.55);
+}
+#arrowCandy{
+  position:absolute;left:50%;top:-29px;width:40px;height:40px;
+  transform:translateX(-50%);border-radius:50%;
+  background:
+    radial-gradient(circle at 35% 30%,#fff 0 6px,transparent 7px),
+    repeating-conic-gradient(#ff83ad 0 18deg,#ffe889 18deg 36deg);
+  border:4px solid #fff;box-shadow:0 4px 8px rgba(139,70,120,.25);
+}
+#arrowCandy:after{
+  content:"";position:absolute;left:50%;top:-18px;transform:translateX(-50%);
+  border-left:10px solid transparent;border-right:10px solid transparent;
+  border-bottom:18px solid #fff;filter:drop-shadow(0 -2px 0 #e96c9c);
+}
+#flyCandy{
+  position:absolute;left:50%;bottom:108px;width:44px;height:44px;
+  transform:translateX(-50%);border-radius:50%;z-index:8;display:none;
+  background:
+    radial-gradient(circle at 35% 30%,#fff 0 6px,transparent 7px),
+    repeating-conic-gradient(#ff83ad 0 18deg,#ffe889 18deg 36deg);
+  border:4px solid #fff;box-shadow:0 5px 10px rgba(139,70,120,.28);
+}
+#flyCandy:after{
+  content:"";position:absolute;left:50%;top:-19px;transform:translateX(-50%);
+  border-left:11px solid transparent;border-right:11px solid transparent;
+  border-bottom:19px solid #fff;
+}
+#hint{
+  position:absolute;left:18px;right:18px;bottom:70px;z-index:9;
+  text-align:center;font-size:18px;font-weight:900;color:#9a578e;
+  text-shadow:0 2px 0 rgba(255,255,255,.8);
+}
+#catch{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;
+  border:4px solid #fff;border-radius:999px;padding:14px 38px;
+  font-size:21px;font-weight:900;color:#8c477d;
+  background:linear-gradient(#fff1b4,#ffb9db);
+  box-shadow:0 7px 0 #c47bad;
+}
+#catch:active{transform:translateX(-50%) translateY(5px);box-shadow:0 2px 0 #c47bad}
+#catch:disabled{filter:grayscale(.35);opacity:.72}
+#overlay{
+  position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:rgba(151,83,137,.35);backdrop-filter:blur(5px);
+}
+.card{
+  width:100%;max-width:410px;border-radius:32px;padding:25px 22px;
+  background:linear-gradient(#fffafd,#ffe2f0);color:#6f4274;
+  box-shadow:0 10px 0 rgba(190,111,166,.35);text-align:center;
+}
+.card h2{margin:0 0 12px;font-size:27px;color:#a94f8d}
+.card p{font-size:17px;line-height:1.7;margin:8px 0 18px}
+.big{font-size:48px;font-weight:1000;color:#e66f9e;margin:5px 0}
+.smileRow{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:12px 0 18px}
+.smileRow img{width:58px;height:auto;animation:wave .7s ease-in-out infinite alternate}
+.smileRow img:nth-child(2){animation-delay:.12s}
+.smileRow img:nth-child(3){animation-delay:.24s}
+.smileRow img:nth-child(4){animation-delay:.36s}
+@keyframes wave{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+.btn{
+  border:4px solid #fff;border-radius:999px;padding:13px 30px;
+  font-size:20px;font-weight:900;color:#7d3b78;
+  background:linear-gradient(#fff2a8,#ff9fc8);box-shadow:0 6px 0 #a85b96;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a85b96}
+.hidden{display:none!important}
+@media(max-height:700px){
+  .tuotuo{width:48px}
+  #row{height:150px;bottom:20px}
+  #candyTarget,#stick,#flyCandy{bottom:86px}
+  #stick{height:175px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <div class="topbar">
+    <div class="pill">已抓到 <span id="score">0</span> 只</div>
+    <div class="pill">最高 999 只</div>
+  </div>
+
+  <div id="stage">
+    <div id="row"></div>
+    <div id="candyTarget"></div>
+    <div id="stick"><div id="arrowCandy"></div></div>
+    <div id="flyCandy"></div>
+  </div>
+
+  <div id="hint">对准糖果靶心，点一下！</div>
+  <button id="catch">松开糖果箭</button>
+
+  <div id="overlay">
+    <div id="startCard" class="card">
+      <h2>🍬 坨坨一叼到底</h2>
+      <p>糖果箭会左右摆动。<br>对准圆圆的糖果靶心后点一下，糖果箭就向上飞。<br>被碰到的坨坨会向上弹飞，没命中也会抓到几只。</p>
+      <button class="btn" onclick="startGame()">开始抓坨坨</button>
+    </div>
+
+    <div id="milestoneCard" class="card hidden">
+      <h2 id="milestoneTitle">坨坨们在笑！</h2>
+      <div class="smileRow" id="milestoneFaces"></div>
+      <p id="milestoneText"></p>
+      <button class="btn" onclick="continueGame()">继续抓</button>
+    </div>
+
+    <div id="endCard" class="card hidden">
+      <h2 id="endTitle">本轮结束</h2>
+      <div class="big"><span id="finalScore">0</span> 只</div>
+      <p id="endText">再抓一次，看看能弹飞多少坨坨！</p>
+      <button class="btn" onclick="startGame()">再抓一次</button>
+    </div>
+
+    <div id="winCard" class="card hidden">
+      <h2>🎉 999 只坨坨集结！</h2>
+      <div class="smileRow" id="winFaces"></div>
+      <p>坨坨们都在对着镜头笑！</p>
+      <button class="btn" onclick="startGame()">再抓一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMG = 'tuotuo.png';
+const MAX_SCORE = 999;
+const row = document.getElementById('row');
+const stick = document.getElementById('stick');
+const target = document.getElementById('candyTarget');
+const fly = document.getElementById('flyCandy');
+const hint = document.getElementById('hint');
+const catchBtn = document.getElementById('catch');
+const scoreEl = document.getElementById('score');
+const overlay = document.getElementById('overlay');
+
+let score = 0;
+let angle = 0;
+let direction = 1;
+let speed = 1.55;
+let running = false;
+let flying = false;
+let raf = 0;
+let lastTime = 0;
+let nextMilestone = 50;
+let activeTuotuo = [];
+
+function setOverlay(cardId) {
+  ['startCard','milestoneCard','endCard','winCard'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== cardId);
+  });
+  overlay.classList.toggle('hidden', !cardId);
+}
+
+function addTuotuo() {
+  const img = document.createElement('img');
+  img.src = IMG;
+  img.alt = '坨坨';
+  img.className = 'tuotuo';
+  row.appendChild(img);
+  activeTuotuo.push(img);
+  return img;
+}
+
+function updateTarget() {
+  const rect = row.getBoundingClientRect();
+  const stageRect = document.getElementById('stage').getBoundingClientRect();
+  const bottom = stageRect.bottom - rect.bottom + 78;
+  target.style.bottom = bottom + 'px';
+  stick.style.bottom = bottom + 'px';
+  fly.style.bottom = bottom + 'px';
+  stick.style.height = Math.max(150, stageRect.height - bottom - 20) + 'px';
+}
+
+function animate(time) {
+  if (!running) return;
+  if (!lastTime) lastTime = time;
+  const dt = Math.min(32, time - lastTime);
+  lastTime = time;
+  angle += direction * speed * dt / 16.67;
+  if (angle >= 28) { angle = 28; direction = -1; }
+  if (angle <= -28) { angle = -28; direction = 1; }
+  stick.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+  raf = requestAnimationFrame(animate);
+}
+
+function startGame() {
+  cancelAnimationFrame(raf);
+  score = 0;
+  nextMilestone = 50;
+  angle = 0;
+  direction = 1;
+  speed = 1.55;
+  running = true;
+  flying = false;
+  lastTime = 0;
+  row.innerHTML = '';
+  activeTuotuo = [];
+  for (let i = 0; i < 8; i++) addTuotuo();
+  scoreEl.textContent = '0';
+  hint.textContent = '对准糖果靶心，点一下！';
+  catchBtn.disabled = false;
+  catchBtn.textContent = '松开糖果箭';
+  fly.style.display = 'none';
+  stick.style.display = 'block';
+  setOverlay(null);
+  requestAnimationFrame(() => {
+    updateTarget();
+    raf = requestAnimationFrame(animate);
+  });
+}
+
+function stopArrow() {
+  if (!running || flying) return;
+  running = false;
+  cancelAnimationFrame(raf);
+  flying = true;
+  catchBtn.disabled = true;
+  catchBtn.textContent = '糖果箭飞上去啦';
+
+  const deviation = Math.abs(angle);
+  let caught;
+  if (deviation <= 2.5) caught = 50;
+  else if (deviation <= 6) caught = 30;
+  else if (deviation <= 12) caught = 18;
+  else if (deviation <= 20) caught = 10;
+  else caught = 4;
+
+  hint.textContent = deviation <= 2.5 ? '正中糖果靶心！' : '糖果箭向上飞！';
+  launchCandy(caught, deviation);
+}
+
+function launchCandy(caught, deviation) {
+  const stageRect = document.getElementById('stage').getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const startX = stageRect.width / 2;
+  const startY = stageRect.height - (targetRect.bottom - stageRect.top);
+  const distance = Math.max(110, startY);
+  const dx = Math.sin(angle * Math.PI / 180) * distance;
+  const dy = -Math.cos(angle * Math.PI / 180) * distance;
+
+  fly.style.display = 'block';
+  fly.style.left = startX + 'px';
+  fly.style.bottom = (stageRect.height - startY) + 'px';
+  fly.style.transform = 'translateX(-50%)';
+  stick.style.display = 'none';
+
+  const duration = 500;
+  const begin = performance.now();
+  function move(now) {
+    const p = Math.min(1, (now - begin) / duration);
+    const ease = 1 - Math.pow(1 - p, 3);
+    fly.style.left = (startX + dx * ease) + 'px';
+    fly.style.bottom = (stageRect.height - startY - dy * ease) + 'px';
+    fly.style.transform = `translateX(-50%) rotate(${angle * ease}deg)`;
+    if (p < 1) requestAnimationFrame(move);
+    else finishCatch(caught, deviation);
+  }
+  requestAnimationFrame(move);
+}
+
+function finishCatch(caught, deviation) {
+  fly.style.display = 'none';
+  score = Math.min(MAX_SCORE, score + caught);
+  scoreEl.textContent = score;
+
+  const perfect = deviation <= 2.5;
+  hint.textContent = perfect ? `完美命中！弹飞 ${caught} 只坨坨！` : `弹飞 ${caught} 只坨坨！`;
+
+  const count = Math.min(caught, activeTuotuo.length);
+  const chosen = activeTuotuo.slice(-count);
+  chosen.forEach((img, i) => {
+    setTimeout(() => {
+      img.classList.add('fly');
+      img.style.animationDelay = (i * 45) + 'ms';
+    }, i * 45);
+  });
+
+  setTimeout(() => {
+    chosen.forEach(img => {
+      img.remove();
+      activeTuotuo = activeTuotuo.filter(item => item !== img);
+    });
+    while (activeTuotuo.length < 8) addTuotuo();
+  }, 950);
+
+  if (score >= MAX_SCORE) {
+    setTimeout(showWin, 650);
+    return;
+  }
+
+  if (score >= nextMilestone) {
+    setTimeout(showMilestone, 700);
+    return;
+  }
+
+  setTimeout(nextRound, 1050);
+}
+
+function nextRound() {
+  if (score >= MAX_SCORE) return;
+  angle = 0;
+  direction = 1;
+  speed = Math.min(3.2, 1.55 + score / 260);
+  flying = false;
+  running = true;
+  lastTime = 0;
+  stick.style.display = 'block';
+  catchBtn.disabled = false;
+  catchBtn.textContent = '松开糖果箭';
+  requestAnimationFrame(() => {
+    updateTarget();
+    raf = requestAnimationFrame(animate);
+  });
+}
+
+function showMilestone() {
+  const milestone = nextMilestone;
+  document.getElementById('milestoneTitle').textContent = `${milestone} 只坨坨！`;
+  document.getElementById('milestoneText').textContent = '坨坨们排成一排，对着你笑！';
+  const faces = document.getElementById('milestoneFaces');
+  faces.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const img = document.createElement('img');
+    img.src = IMG;
+    img.alt = '笑着的坨坨';
+    faces.appendChild(img);
+  }
+  setOverlay('milestoneCard');
+}
+
+function continueGame() {
+  nextMilestone += 50;
+  setOverlay(null);
+  nextRound();
+}
+
+function showWin() {
+  const faces = document.getElementById('winFaces');
+  faces.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const img = document.createElement('img');
+    img.src = IMG;
+    img.alt = '笑着的坨坨';
+    faces.appendChild(img);
+  }
+  setOverlay('winCard');
+}
+
+function showEnd() {
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('endText').textContent = score > 0
+    ? `这次一共抓到 ${score} 只坨坨，再抓一次！`
+    : '这次一只也没抓到，再试一次！';
+  setOverlay('endCard');
+}
+
+catchBtn.addEventListener('click', stopArrow);
+window.addEventListener('resize', updateTarget);
+setOverlay('startCard');
+</script>
+</body>
+</html>
