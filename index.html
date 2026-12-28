@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>坨坨一叼到底</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(#a9c9ff,#f9c9ec);
+ font-family:"Microsoft YaHei",sans-serif;
+ text-align:center;color:#60446f;
+ overflow:hidden;
+}
+#game{height:100dvh;max-width:500px;margin:auto;
+ padding:15px;position:relative;
+ background:radial-gradient(circle at 50% 30%,#fff4fa,#b9ddff);
+}
+h1{font-size:27px;color:#8858a7}
+.info{display:flex;justify-content:space-around}
+.tag{background:#fff;border-radius:20px;padding:10px;font-weight:bold}
+#scene{
+ height:58%;position:relative;margin-top:15px;
+ border-radius:30px;
+ background:linear-gradient(#b8d8ff,#fbd6ed);
+ border:5px solid white;overflow:hidden;
+}
+.cake{position:absolute;font-size:55px;filter:drop-shadow(0 4px 3px rgba(120,70,130,.25))}
+.c1{left:5px;bottom:25px}
+.c2{right:5px;bottom:45px}
+.c3{left:30px;top:35px}
+#tuotuo{
+ position:absolute;top:18%;left:50%;
+ width:145px;transform:translateX(-50%);
+ z-index:3;
+ animation:bob 1.5s infinite alternate;
+ filter:drop-shadow(0 8px 5px rgba(70,50,100,.22));
+}
+@keyframes bob{to{margin-top:10px}}
+#target{
+ position:absolute;top:62%;left:50%;
+ transform:translate(-50%,-50%);
+ width:125px;height:125px;border-radius:50%;
+ background:
+  radial-gradient(circle at 35% 30%, #fff8c8 0 12%, transparent 13%),
+  repeating-conic-gradient(#ff9fc4 0 18deg,#fff1a8 18deg 36deg);
+ border:7px solid white;
+ box-shadow:0 6px 0 #bd75a7, inset 0 0 0 8px #ffd4e6;
+}
+#target:after{
+ content:"🍬";position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ font-size:48px;filter:drop-shadow(0 3px 2px rgba(120,60,90,.25));
+}
+#pointer{
+ position:absolute;left:50%;top:50%;
+ height:120px;width:4px;
+ background:#754e92;transform-origin:bottom;
+ z-index:5;
+}
+#pointer:after{
+ content:"";position:absolute;top:-8px;left:-6px;
+ width:16px;height:16px;border-radius:50%;
+ background:#fff5a8;border:2px solid #a36ab0;
+}
+#hint{margin:12px;font-weight:bold}
+button{
+ border:4px solid white;border-radius:35px;
+ padding:15px 30px;font-size:20px;
+ font-weight:bold;color:#8c477d;
+ background:linear-gradient(#fff1b4,#ffb9db);
+ box-shadow:0 6px 0 #c47bad;
+}
+button:active{transform:translateY(4px)}
+#overlay{
+ position:absolute;inset:0;background:#55447acc;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;z-index:10;
+}
+.card{background:#fff0fa;border-radius:30px;
+ padding:25px;width:100%;box-shadow:0 8px 0 #bd92ca}
+.hidden{display:none!important}
+.big{font-size:55px;color:#e477a9;font-weight:bold}
+#crowd{font-size:35px;line-height:1.6;
+ animation:cheer .5s infinite alternate}
+@keyframes cheer{to{transform:scale(1.06) rotate(2deg)}}
+</style>
+</head>
+<body>
+<div id="game">
+  <h1>🍰 坨坨一叼到底 🍰</h1>
+  <div class="info">
+    <div class="tag">🍬 已抓到 <span id="score">0</span> 只</div>
+    <div class="tag">🏆 最高 999 只</div>
+  </div>
+
+  <div id="scene">
+    <div class="cake c1">🍰</div>
+    <div class="cake c2">🍩</div>
+    <div class="cake c3">🍓</div>
+    <img id="tuotuo" src="tuotuo.png" alt="坨坨">
+    <div id="target">
+      <div id="pointer"></div>
+    </div>
+  </div>
+
+  <p id="hint">看准糖果，抓住坨坨！</p>
+  <button id="catch">🍭 叼住坨坨！</button>
+
+  <div id="overlay">
+    <div id="startCard" class="card">
+      <h2>💗 坨坨一叼到底 💗</h2>
+      <p>点击按钮停止指针！<br>命中糖果就能抓到更多坨坨！<br>集齐999只解锁大合照动画！</p>
+      <button onclick="start()">开始游戏</button>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h2>只坨坨被我吓晕，我也晕了</h2>
+      <div class="big" id="finalScore">0</div>
+      <p id="deviation">偏离角度：0°</p>
+      <button onclick="start()">再叼一次</button>
+    </div>
+
+    <div id="winCard" class="card hidden">
+      <h2>🎉 999只坨坨集结！</h2>
+      <div id="crowd">🕶️🕶️🕶️<br>🕶️🕶️🕶️<br>🕶️🕶️🕶️</div>
+      <p>坨坨们正在对镜头笑！💕</p>
+      <button onclick="start()">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let angle=0,speed=3,score=0,running=false;
+let raf=0,round=0;
+const pointer=document.getElementById('pointer');
+const overlay=document.getElementById('overlay');
+function tick(){
+ if(!running)return;
+ angle=(angle+speed)%360;
+ pointer.style.transform=`translateX(-50%) rotate(${angle}deg)`;
+ raf=requestAnimationFrame(tick);
+}
+function start(){
+ cancelAnimationFrame(raf);
+ score=0;round=0;speed=3;angle=0;
+ document.getElementById('score').textContent=0;
+ document.getElementById('startCard').classList.add('hidden');
+ document.getElementById('resultCard').classList.add('hidden');
+ document.getElementById('winCard').classList.add('hidden');
+ overlay.classList.add('hidden');
+ running=true;tick();
+}
+function stop(){
+ if(!running)return;
+ running=false;cancelAnimationFrame(raf);
+ let deviation=Math.min(angle,360-angle);
+ let caught=deviation<5?50:
+ deviation<12?30:
+ deviation<25?15:
+ deviation<45?8:
+ deviation<75?3:1;
+ score=Math.min(999,score+caught);
+ round++;
+ document.getElementById('score').textContent=score;
+ document.getElementById('hint').textContent=
+ deviation<12?'完美命中！坨坨来啦！':'成功抓到 '+caught+' 只坨坨！';
+ if(score>=999){
+  setTimeout(()=>{
+   overlay.classList.remove('hidden');
+   document.getElementById('winCard').classList.remove('hidden');
+   document.getElementById('crowd').textContent=
+   '🕶️🕶️🕶️🕶️🕶️\n🕶️🕶️🕶️🕶️🕶️\n🕶️🕶️🕶️🕶️🕶️';
+  },500);
+ }else if(deviation>75||round>=8){
+  setTimeout(()=>{
+   overlay.classList.remove('hidden');
+   document.getElementById('resultCard').classList.remove('hidden');
+   document.getElementById('finalScore').textContent=score;
+   document.getElementById('deviation').textContent=
+   '偏离角度：'+deviation.toFixed(1)+'°';
+  },500);
+ }else{
+  speed=Math.min(7,speed+.35);
+  setTimeout(()=>{running=true;tick()},700);
+ }
+}
+document.getElementById('catch').addEventListener('click',stop);
+document.getElementById('target').addEventListener('click',stop);
+</script>
+</body>
+</html>
